@@ -1,0 +1,8 @@
+# The secrets: never in git. .env.example (without values) is committed instead.
+.env
+
+# Each project has its own .gitignore too (backend/.gitignore, frontend/.gitignore).
+# Operating system and editor leftovers:
+.DS_Store
+Thumbs.db
+.idea/

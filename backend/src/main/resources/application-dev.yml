@@ -1,0 +1,13 @@
+taskboard:
+  welcome-message: "[DEV] Welcome to TaskBoard"
+
+springdoc:
+  # Only in dev: http://localhost:8080/swagger-ui.html
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    # Swagger UI reads the XSRF-TOKEN cookie and sends it back in the X-XSRF-TOKEN header,
+    # so refresh and logout work from the "Try it out" buttons too.
+    csrf:
+      enabled: true

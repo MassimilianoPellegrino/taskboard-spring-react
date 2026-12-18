@@ -1,0 +1,6 @@
+# Used by the tests that start Spring (@ActiveProfiles("test")): they must not need the .env file.
+taskboard:
+  jwt:
+    # A fixed key for the tests only: it protects nothing, so it can be in git.
+    # Base64 of the 32 bytes of "test-only-key-not-for-production".
+    secret: dGVzdC1vbmx5LWtleS1ub3QtZm9yLXByb2R1Y3Rpb24=

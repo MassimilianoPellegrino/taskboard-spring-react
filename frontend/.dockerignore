@@ -1,0 +1,4 @@
+# What "COPY . ." must never see: the local dependencies (the image installs its own, for Linux) and the build output.
+node_modules/
+dist/
+.vscode/

@@ -1,0 +1,5 @@
+# What "COPY" must never see: build output, secrets, editor settings.
+target/
+.env
+.vscode/
+.idea/

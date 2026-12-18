@@ -1,0 +1,20 @@
+{
+    // Connection to the local Docker database (container taskboard-db).
+    // No password here: the PostgreSQL extension asks for it the first time you connect.
+    "pgsql.connections": [
+        {
+            "id": "taskboard-local",
+            "profileName": "TaskBoard (local Docker)",
+            "server": "localhost",
+            "port": "5432",
+            "database": "taskboard_m8",
+            "authenticationType": "SqlLogin",
+            "user": "taskboard",
+            "sslmode": "disable",
+            "groupId": "313EBD21-6EEE-4338-BA16-A2F8E1640B03",
+            "expiresOn": 0,
+            "password": "",
+            "sshPassword": ""
+        }
+    ]
+}
