@@ -64,7 +64,6 @@ and the password of `DB_PASSWORD` in `.env`.
 ```
 
 - API on <http://localhost:8080/api>, Swagger UI on <http://localhost:8080/swagger-ui.html>.
-- `requests.http` has every request, ready to send with the VS Code REST Client extension.
 - It reads the secrets from `../.env`. The compose stack also uses port 8080: run one or the other.
 
 **Frontend** (from `frontend/`):

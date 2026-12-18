@@ -1,7 +1,6 @@
 {
     // VS Code suggests these extensions to whoever opens the project.
     "recommendations": [
-        "ms-ossdata.vscode-pgsql",
-        "humao.rest-client"
+        "ms-ossdata.vscode-pgsql"
     ]
 }

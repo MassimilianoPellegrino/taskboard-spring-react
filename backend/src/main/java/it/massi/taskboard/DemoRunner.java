@@ -11,8 +11,8 @@ import it.massi.taskboard.user.UserRepository;
  * Prints a welcome message at startup, only with the {@code dev} profile.
  * <p>
  * It no longer creates example data: every project needs an owner, and an owner needs a
- * password, which must not be written in the code. The data is created through the API,
- * with {@code requests.http}: register, log in, then create projects and tasks.
+ * password, which must not be written in the code. The data is created through the API:
+ * with the frontend, or with Swagger UI ({@code /swagger-ui.html}, dev profile only).
  */
 @Component
 @Profile("dev")
@@ -42,7 +42,7 @@ public class DemoRunner implements CommandLineRunner {
         System.out.println(welcomeMessage);
         long users = userRepository.count();
         if (users == 0) {
-            System.out.println("No users yet: register one with the first requests of requests.http");
+            System.out.println("No users yet: register one from the frontend or from /swagger-ui.html");
         } else {
             System.out.println(users + " registered users");
         }
