@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,7 +28,7 @@ import jakarta.validation.Valid;
  * No try/catch: errors are turned into responses by {@code GlobalExceptionHandler}.
  * <p>
  * Every method receives the id of the user from the access token ({@link CurrentUserId}):
- * a user sees and creates only their own projects.
+ * a user sees, creates and deletes only their own projects.
  */
 @RestController
 @RequestMapping("/api/projects")
@@ -84,6 +85,20 @@ public class ProjectController {
         ProjectResponse created = projectService.create(request.name(), userId);
         URI location = URI.create("/api/projects/" + created.id());
         return ResponseEntity.created(location).body(created);
+    }
+
+    /**
+     * {@code DELETE /api/projects/{id}}: deletes a project and all its tasks.
+     *
+     * @param id     the id of the project
+     * @param userId the user of the access token
+     * @return 204 without a body (404 if the project does not exist or belongs to someone else)
+     */
+    @ApiResponse(responseCode = "204", description = "Deleted")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id, @CurrentUserId Long userId) {
+        projectService.deleteById(id, userId);
+        return ResponseEntity.noContent().build();
     }
 
     /**

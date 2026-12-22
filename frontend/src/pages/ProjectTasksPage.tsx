@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { Alert, Badge, Button, Card, Form, InputGroup, ListGroup, Pagination, Spinner } from 'react-bootstrap'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { Alert, Badge, Button, Card, Form, InputGroup, ListGroup, Modal, Pagination, Spinner } from 'react-bootstrap'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ApiError } from '../api/client'
-import { completeTask, createTask, deleteTask, getProject, getProjectTasks } from '../api/taskboard'
+import { completeTask, createTask, deleteProject, deleteTask, getProject, getProjectTasks } from '../api/taskboard'
 import type { Page, Project, Task } from '../api/types'
 import { errorMessage, fieldErrors } from '../components/errors'
 
 export function ProjectTasksPage() {
   const projectId = Number(useParams().id)
+  const navigate = useNavigate()
   // The page number is in the address (?page=2, counted from 1 for people): reload and back keep it.
   const [searchParams, setSearchParams] = useSearchParams()
   const pageNumber = Math.max(Number(searchParams.get('page') ?? '1') || 1, 1) - 1
@@ -19,6 +20,8 @@ export function ProjectTasksPage() {
   const [title, setTitle] = useState('')
   const [titleError, setTitleError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [deleting, setDeleting] = useState(false)
 
   const loadTasks = useCallback(() => getProjectTasks(projectId, pageNumber).then(setTasks), [projectId, pageNumber])
 
@@ -71,6 +74,20 @@ export function ProjectTasksPage() {
     }
   }
 
+  async function handleDeleteProject() {
+    setError(null)
+    setDeleting(true)
+    try {
+      await deleteProject(projectId)
+      // replace: the "back" button must not return to a project that no longer exists.
+      await navigate('/', { replace: true })
+    } catch (e) {
+      setError(errorMessage(e))
+      setConfirmingDelete(false)
+      setDeleting(false)
+    }
+  }
+
   function goToPage(number: number) {
     setSearchParams({ page: String(number + 1) })
   }
@@ -88,7 +105,38 @@ export function ProjectTasksPage() {
       <p className="mb-2">
         <Link to="/">&larr; All projects</Link>
       </p>
-      <h1 className="h3 mb-4">{project?.name ?? 'Loading...'}</h1>
+      <div className="d-flex align-items-start gap-3 mb-4">
+        <h1 className="h3 mb-0 text-break">{project?.name ?? 'Loading...'}</h1>
+        {project !== null && (
+          <Button
+            size="sm"
+            variant="outline-danger"
+            className="ms-auto flex-shrink-0"
+            onClick={() => setConfirmingDelete(true)}
+          >
+            Delete project
+          </Button>
+        )}
+      </div>
+
+      <Modal show={confirmingDelete} onHide={() => setConfirmingDelete(false)} aria-labelledby="delete-project-title">
+        <Modal.Header closeButton>
+          <Modal.Title id="delete-project-title" className="h5">
+            Delete this project?
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body className="text-break">
+          <strong>{project?.name}</strong> and all its tasks will be deleted. This cannot be undone.
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setConfirmingDelete(false)}>
+            Cancel
+          </Button>
+          <Button variant="danger" disabled={deleting} onClick={() => void handleDeleteProject()}>
+            Delete project
+          </Button>
+        </Modal.Footer>
+      </Modal>
 
       <Card className="mb-4">
         <Card.Body>

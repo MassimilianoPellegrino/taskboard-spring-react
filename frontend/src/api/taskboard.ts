@@ -48,6 +48,11 @@ export function createProject(name: string): Promise<Project> {
   return apiFetch<Project>('/api/projects', { method: 'POST', body: { name } })
 }
 
+/** Deletes a project and all its tasks. */
+export function deleteProject(id: number): Promise<void> {
+  return apiFetch<void>(`/api/projects/${id}`, { method: 'DELETE' })
+}
+
 /** One page of the tasks of a project, ordered by id. pageNumber starts from 0. */
 export function getProjectTasks(projectId: number, pageNumber: number): Promise<Page<Task>> {
   const query = new URLSearchParams({ page: String(pageNumber), size: String(PAGE_SIZE), sort: 'id' })
