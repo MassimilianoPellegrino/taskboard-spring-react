@@ -54,8 +54,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     /**
-     * The same message for a wrong password and an unknown user, so nobody can find out which usernames
-     * exist.
+     * The same message for a wrong password and an unknown user: a failed login does not say which
+     * usernames exist. Registration does, because it has to refuse a taken one.
      * <p>
      * A missing or invalid access token does not reach this class: the security filters answer 401 before.
      */
