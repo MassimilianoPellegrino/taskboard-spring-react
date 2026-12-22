@@ -1,5 +1,5 @@
 {
-    // Connection to the local Docker database (container taskboard-db).
+    // Connection to the local Docker database (started with compose.dev.yaml, see the README).
     // No password here: the PostgreSQL extension asks for it the first time you connect.
     "pgsql.connections": [
         {
@@ -7,7 +7,7 @@
             "profileName": "TaskBoard (local Docker)",
             "server": "localhost",
             "port": "5432",
-            "database": "taskboard_m8",
+            "database": "taskboard",
             "authenticationType": "SqlLogin",
             "user": "taskboard",
             "sslmode": "disable",

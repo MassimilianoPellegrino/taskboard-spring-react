@@ -3,7 +3,7 @@ spring:
     name: taskboard
 
   config:
-    # Locally, the secrets are in the .env file at the root of module_8 (not in git):
+    # Locally, the secrets are in the .env file at the root of the repository (not in git):
     # the same file docker compose reads. The app usually starts from backend/, so the file is
     # one folder up (../.env); .env is also tried, for a start from the root folder.
     # "optional:" = no error if the file is missing, as in production (and in the Docker image).
@@ -12,9 +12,9 @@ spring:
     import: optional:file:../.env[.properties],optional:file:.env[.properties]
 
   datasource:
-    # Its own database in the local container, so the earlier modules keep their data.
+    # The local database: compose.dev.yaml starts it and publishes its port (see the README).
     # In docker compose this URL is replaced by the SPRING_DATASOURCE_URL variable.
-    url: jdbc:postgresql://localhost:5432/taskboard_m8
+    url: jdbc:postgresql://localhost:5432/taskboard
     username: taskboard
     # No password in this file: DB_PASSWORD comes from the environment (production)
     # or from .env (local). Without either, Spring passes the text "${DB_PASSWORD}" as it is,
@@ -66,7 +66,7 @@ taskboard:
 
   cors:
     # The origins (protocol + host + port) whose JavaScript may read our responses.
-    # Vite, the React dev server of module 8, runs on 5173. In production: the frontend's domain.
+    # Vite, the React dev server, runs on 5173. In production: the frontend's domain.
     allowed-origins: http://localhost:5173
 
 springdoc:

@@ -1,0 +1,11 @@
+# Development only: publishes the database on localhost:5432, so the backend can run outside Docker.
+#
+#   docker compose -f compose.yaml -f compose.dev.yaml up -d db
+#
+# Same service and same volume as compose.yaml: the two ways of running share the data.
+
+services:
+  db:
+    ports:
+      # 127.0.0.1: reachable only from this computer, not from the network.
+      - "127.0.0.1:5432:5432"

@@ -54,8 +54,13 @@ For the browser everything comes from one origin, so there is no CORS.
 
 Requirements: JDK 21, Node.js 22.12 or newer (LTS recommended), Docker (for the database and the tests).
 
-**Database**: a PostgreSQL 17 on `localhost:5432` with a database `taskboard_m8`, user `taskboard`
-and the password of `DB_PASSWORD` in `.env`.
+**Database** (from the root folder, with the `.env` file described above):
+
+```powershell
+docker compose -f compose.yaml -f compose.dev.yaml up -d db
+```
+
+It starts only PostgreSQL, on `localhost:5432`. The data is the same as in the full Docker stack.
 
 **Backend** (from `backend/`), with the `dev` profile:
 
@@ -112,9 +117,10 @@ To serve the app over plain HTTP on another host, set `TASKBOARD_REFRESHCOOKIE_S
 ## Project structure
 
 ```
-backend/     Spring Boot API: auth/, project/, task/, user/, admin/, security/, error/
-             src/main/resources/db/migration: the Flyway migrations
-frontend/    React app: src/api (the only code that calls the backend), src/auth, src/pages
-compose.yaml the whole stack
-.env.example the variables to put in .env (which is not in git)
+backend/          Spring Boot API: auth/, project/, task/, user/, admin/, security/, error/
+                  src/main/resources/db/migration: the Flyway migrations
+frontend/         React app: src/api (the only code that calls the backend), src/auth, src/pages
+compose.yaml      the whole stack
+compose.dev.yaml  publishes the database port, for development
+.env.example      the variables to put in .env (which is not in git)
 ```
