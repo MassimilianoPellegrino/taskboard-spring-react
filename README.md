@@ -19,7 +19,7 @@ Every user sees only their own data.
 | Backend | Java 21, Spring Boot 4.2 (Web MVC, Data JPA, Validation, Security as OAuth2 resource server), Flyway, PostgreSQL 17 |
 | Frontend | React 19, TypeScript, Vite 8, React Router, React Bootstrap |
 | API docs | springdoc-openapi (OpenAPI 3, Swagger UI), development profile only |
-| Tests | JUnit 5, Mockito, AssertJ, MockMvc, Testcontainers (backend); Vitest (frontend) |
+| Tests | JUnit 6, Mockito, AssertJ, MockMvc, Testcontainers (backend); Vitest (frontend) |
 | Run | Docker Compose: PostgreSQL, Spring Boot, nginx |
 
 ## Run everything with Docker
@@ -132,6 +132,8 @@ compose.dev.yaml  publishes the database port, for development
 ## Known limitations
 
 - **No limit on login attempts.** A public deployment would need rate limiting on `/api/auth/login`.
+- **Two tabs can end the session.** Each tab refreshes on its own: if two do it at the same moment, they send the
+  same refresh token, it looks stolen, and the user has to log in again.
 - **Expired refresh tokens stay in the database.** They no longer work, but nothing deletes the old rows.
 - **Projects and tasks cannot be renamed**, and a completed task cannot be reopened.
 - **The first admin is made by hand**, with an `UPDATE` in the database.
