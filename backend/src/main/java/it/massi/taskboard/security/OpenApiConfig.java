@@ -9,25 +9,14 @@ import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 
-/**
- * What springdoc cannot read from the controllers: the title of the API and how to authenticate.
- * The documentation exists only with the dev profile: {@code http://localhost:8080/swagger-ui.html}.
- */
+/** What springdoc cannot read from the controllers: the title of the API and how to authenticate. */
 @Configuration
 public class OpenApiConfig {
 
     private static final String BEARER = "bearer";
 
     /**
-     * The description of the API.
-     * <ul>
-     *   <li>The security scheme: a JWT in the {@code Authorization: Bearer ...} header.
-     *       Swagger UI shows an "Authorize" button to paste the access token.</li>
-     *   <li>The requirement: every operation needs it, except those marked with an empty
-     *       {@code @SecurityRequirements} (the open endpoints of {@code AuthController}).</li>
-     * </ul>
-     *
-     * @return the OpenAPI description, completed by springdoc with the endpoints
+     * Every operation requires the access token, except those with an empty {@code @SecurityRequirements}.
      */
     @Bean
     OpenAPI taskboardOpenApi() {

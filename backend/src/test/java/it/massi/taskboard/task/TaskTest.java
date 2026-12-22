@@ -12,12 +12,8 @@ import it.massi.taskboard.project.Project;
 import it.massi.taskboard.user.AppUser;
 import it.massi.taskboard.user.Role;
 
-/**
- * Unit tests of the {@link Task} entity: plain Java, no Spring, no database.
- */
 class TaskTest {
 
-    // every task needs a project, every project an owner: plain objects, never saved
     private final Project project = new Project("Move house", new AppUser("alice", "hash", Role.USER));
 
     @Test
@@ -34,7 +30,6 @@ class TaskTest {
         assertThat(task.getTitle()).isEqualTo("Buy milk");
     }
 
-    // One test method, run once for each value: null, "", "   " and a tab.
     @ParameterizedTest
     @NullSource
     @ValueSource(strings = {"", "   ", "\t"})

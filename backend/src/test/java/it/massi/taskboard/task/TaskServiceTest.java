@@ -32,12 +32,8 @@ import it.massi.taskboard.user.AppUser;
 import it.massi.taskboard.user.Role;
 
 /**
- * Unit tests of {@link TaskService}: the repositories are Mockito mocks,
- * so there is no Spring, no transaction and no database here.
- * <p>
- * Here it is checked that the service always passes the owner to the repository.
- * That the queries really filter by owner is checked on a real database, in
- * {@code OwnershipIntegrationTest}.
+ * The service always passes the owner to the repository. That the queries really filter by owner is checked
+ * on a real database, in {@code OwnershipIntegrationTest}.
  */
 @ExtendWith(MockitoExtension.class)
 class TaskServiceTest {
@@ -53,7 +49,6 @@ class TaskServiceTest {
     @InjectMocks
     TaskService service;
 
-    // Catches the argument passed to a mock, so the test can look at it afterwards.
     @Captor
     ArgumentCaptor<Task> savedTask;
 
@@ -67,7 +62,6 @@ class TaskServiceTest {
     @Test
     void createInOneOfTheUsersProjectsLinksTheTaskToIt() {
         given(projectRepository.findByIdAndOwnerId(3L, ALICE)).willReturn(Optional.of(project));
-        // save() returns what it receives: a mock would return null otherwise
         given(taskRepository.save(any(Task.class))).willAnswer(invocation -> invocation.getArgument(0));
 
         TaskResponse response = service.create("Pack boxes", 3L, ALICE);
@@ -187,8 +181,7 @@ class TaskServiceTest {
 
         TaskResponse response = service.complete(1L, ALICE);
 
-        // No save() to verify: the change is written by Hibernate's dirty checking at commit.
-        // That part needs Spring and a database: see TaskboardIntegrationTest.
+        // no save() to verify: the change is written by dirty checking, see TaskboardIntegrationTest
         assertThat(response.completed()).isTrue();
     }
 

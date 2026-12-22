@@ -1,8 +1,5 @@
-// The ONLY place that talks to the backend: every request goes through apiFetch.
-// - Adds the access token (Authorization: Bearer ...).
-// - On 401 gets a new access token with the refresh cookie, ONCE for all the requests
-//   that fail together (single-flight), then repeats the request.
-// - Turns the error responses (ProblemDetail) into an ApiError.
+// Every request to the backend goes through apiFetch. On 401 it refreshes the access token once
+// for all the requests that fail together (single-flight), then repeats the request.
 
 import type { ProblemDetail, TokenResponse } from './types'
 
@@ -12,7 +9,6 @@ import type { ProblemDetail, TokenResponse } from './types'
  */
 let accessToken: string | null = null
 
-/** The refresh in progress, shared by everyone who needs it while it runs. */
 let refreshInFlight: Promise<string | null> | null = null
 
 /** Called when the session is over (the refresh failed): the app goes back to the login page. */
@@ -21,7 +17,6 @@ let sessionExpiredListener: (() => void) | null = null
 const CSRF_COOKIE = 'XSRF-TOKEN'
 const CSRF_HEADER = 'X-XSRF-TOKEN'
 
-/** An error answer of the API. */
 export class ApiError extends Error {
   readonly status: number
   readonly problem: ProblemDetail | null
@@ -57,17 +52,12 @@ export function onSessionExpired(listener: () => void): () => void {
 
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
-  /** Sent as JSON. */
   body?: unknown
   /** false for login and register: no token, and a 401 there means wrong credentials, not "refresh". */
   authenticated?: boolean
 }
 
-/**
- * Sends a request to the API and returns the JSON of the answer (undefined for 204).
- *
- * @throws ApiError if the answer is an error
- */
+/** Returns the JSON of the answer (undefined for 204), or throws an ApiError. */
 export async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const authenticated = options.authenticated ?? true
   const tokenUsed = authenticated ? accessToken : null
@@ -97,7 +87,7 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
 
 /**
  * Asks for a new access token with the refresh cookie. Returns it, or null if the session is over.
- * <p>
+ *
  * Single-flight: if a refresh is already running, returns the same promise instead of starting
  * another one. The refresh token works once (rotation): two refreshes with the same cookie would
  * look like a stolen token, and the backend would revoke the whole family.

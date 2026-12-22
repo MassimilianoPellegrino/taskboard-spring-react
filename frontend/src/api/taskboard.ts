@@ -1,5 +1,3 @@
-// One function for each endpoint of the backend. The components call these, never fetch.
-
 import { apiFetch, postWithRefreshCookie, setAccessToken } from './client'
 import type { Page, Project, Task, TokenResponse, User } from './types'
 
@@ -48,7 +46,6 @@ export function createProject(name: string): Promise<Project> {
   return apiFetch<Project>('/api/projects', { method: 'POST', body: { name } })
 }
 
-/** Deletes a project and all its tasks. */
 export function deleteProject(id: number): Promise<void> {
   return apiFetch<void>(`/api/projects/${id}`, { method: 'DELETE' })
 }

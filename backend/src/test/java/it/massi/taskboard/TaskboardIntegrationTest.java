@@ -14,10 +14,6 @@ import it.massi.taskboard.task.TaskRepository;
 import it.massi.taskboard.task.TaskResponse;
 import it.massi.taskboard.task.TaskService;
 
-/**
- * Projects and tasks through the whole application: real controllers, services,
- * transactions, security and PostgreSQL.
- */
 class TaskboardIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
@@ -47,9 +43,6 @@ class TaskboardIntegrationTest extends AbstractIntegrationTest {
         assertThat(fromDatabase.isCompleted()).isTrue();
     }
 
-    /**
-     * A user's whole journey through the HTTP API, from logging in to listing the tasks of a project.
-     */
     @Test
     void createAProjectAddATaskAndListTheTasksOfTheProject() {
         String token = accessTokenOfNewUser("alice");
