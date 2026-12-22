@@ -50,7 +50,7 @@ browser ──► nginx :8080 ──► /          the React files (dist/)
                        └──► /api/...   Spring Boot :8080 ──► PostgreSQL :5432
 ```
 
-Only nginx is published on the host. Spring Boot and PostgreSQL are reachable only inside the compose network.
+Only nginx is published, and only on `localhost`. Spring Boot and PostgreSQL are reachable only inside the compose network.
 For the browser everything comes from one origin, so there is no CORS.
 
 ## Develop
@@ -115,7 +115,8 @@ npm test
   so its existence is not revealed.
 
 The `Secure` cookie needs HTTPS. Browsers make an exception for `http://localhost`.
-To serve the app over plain HTTP on another host, set `TASKBOARD_REFRESHCOOKIE_SECURE=false` (never in production).
+To open the app from other computers over plain HTTP (never in production), publish the port as `"8080:80"`
+in `compose.yaml` and set `TASKBOARD_REFRESHCOOKIE_SECURE=false` in `.env`.
 
 ## Project structure
 

@@ -29,6 +29,8 @@ services:
       JWT_SECRET: "${JWT_SECRET:?JWT_SECRET is not set, copy .env.example to .env}"
       # Like production: no SQL in the logs, and no dev profile, so no Swagger UI.
       SPRING_JPA_SHOW_SQL: "false"
+      # "false" only to serve the app over plain HTTP to other computers (see the README).
+      TASKBOARD_REFRESHCOOKIE_SECURE: "${TASKBOARD_REFRESHCOOKIE_SECURE:-true}"
     depends_on:
       db:
         # Flyway runs at startup: the database must be ready, not just started
@@ -37,7 +39,8 @@ services:
   frontend:
     build: ./frontend
     ports:
-      - "8080:80"
+      # 127.0.0.1: reachable only from this computer, not from the network.
+      - "127.0.0.1:8080:80"
     depends_on:
       - backend
 
