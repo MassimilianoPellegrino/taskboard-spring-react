@@ -5,9 +5,6 @@ import java.nio.charset.StandardCharsets;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
-/**
- * The check behind {@link MaxUtf8Bytes}.
- */
 public class MaxUtf8BytesValidator implements ConstraintValidator<MaxUtf8Bytes, String> {
     private int max;
 
@@ -18,7 +15,7 @@ public class MaxUtf8BytesValidator implements ConstraintValidator<MaxUtf8Bytes, 
 
     @Override
     public boolean isValid(String value, ConstraintValidatorContext context) {
-        // like the standard constraints, null is someone else's job (@NotBlank)
+        // null is left to @NotBlank, as the standard constraints do
         return value == null || value.getBytes(StandardCharsets.UTF_8).length <= max;
     }
 }

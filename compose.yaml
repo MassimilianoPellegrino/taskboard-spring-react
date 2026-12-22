@@ -11,15 +11,11 @@ services:
     environment:
       POSTGRES_DB: taskboard
       POSTGRES_USER: taskboard
-      # ":?" stops compose before starting anything if the variable is missing or empty.
-      # (Without it, compose would put an empty string, and Postgres would refuse to start.)
-      # In quotes: the message contains ": ", which YAML would read as a new key.
+      # ":?" stops compose with this message if the variable is missing or empty.
       POSTGRES_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD is not set, copy .env.example to .env}"
     volumes:
-      # The data survives "docker compose down"; "down -v" deletes it.
       - db-data:/var/lib/postgresql/data
     healthcheck:
-      # "healthy" only when Postgres accepts connections, not just when the container has started.
       test: ["CMD-SHELL", "pg_isready -U taskboard -d taskboard"]
       interval: 5s
       timeout: 5s
@@ -28,16 +24,14 @@ services:
   backend:
     build: ./backend
     environment:
-      # Spring reads these variables instead of the values in application.yml.
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/taskboard
       DB_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD is not set, copy .env.example to .env}"
       JWT_SECRET: "${JWT_SECRET:?JWT_SECRET is not set, copy .env.example to .env}"
-      # Like production: no SQL in the logs, and no profile active, so no Swagger UI.
-      # Swagger UI is a development tool: start the backend from backend/ with the dev profile.
+      # Like production: no SQL in the logs, and no dev profile, so no Swagger UI.
       SPRING_JPA_SHOW_SQL: "false"
     depends_on:
       db:
-        # Flyway runs at startup: Spring must start only when the database is ready.
+        # Flyway runs at startup: the database must be ready, not just started
         condition: service_healthy
 
   frontend:

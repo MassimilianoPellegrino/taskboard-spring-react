@@ -10,11 +10,8 @@ import org.springframework.stereotype.Component;
 import it.massi.taskboard.user.UserRepository;
 
 /**
- * Logs a welcome message at startup, only with the {@code dev} profile.
- * <p>
- * It creates no example data: every project needs an owner, and an owner needs a password,
- * which must not be written in the code. The data is created through the API:
- * with the frontend, or with Swagger UI ({@code /swagger-ui.html}, dev profile only).
+ * Creates no example data: a project needs an owner, and an owner needs a password, which must not be in
+ * the code.
  */
 @Component
 @Profile("dev")
@@ -24,23 +21,12 @@ public class DevStartupRunner implements CommandLineRunner {
     private final UserRepository userRepository;
     private final String welcomeMessage;
 
-    /**
-     * Receives its dependencies from Spring.
-     *
-     * @param userRepository the user repository, to count the users
-     * @param welcomeMessage the value of {@code taskboard.welcome-message} in the configuration
-     */
     public DevStartupRunner(UserRepository userRepository,
                             @Value("${taskboard.welcome-message}") String welcomeMessage) {
         this.userRepository = userRepository;
         this.welcomeMessage = welcomeMessage;
     }
 
-    /**
-     * Called by Spring right after startup.
-     *
-     * @param args the command line arguments, not used
-     */
     @Override
     public void run(String... args) {
         log.info(welcomeMessage);

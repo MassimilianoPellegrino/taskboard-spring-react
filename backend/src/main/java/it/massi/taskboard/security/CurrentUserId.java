@@ -9,16 +9,10 @@ import java.lang.annotation.Target;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 /**
- * Put on a controller parameter, it receives the id of the user who sent the request,
- * read from the {@code sub} of the access token, already checked:
- * <pre>{@code
- * public ProjectResponse findById(@PathVariable Long id, @CurrentUserId Long userId)
- * }</pre>
- * It is {@link AuthenticationPrincipal} with an expression: the principal is the {@code Jwt},
- * {@code subject} is its {@code getSubject()}, and {@code Long.valueOf} turns it into a number.
- * Without this annotation, every method would repeat {@code Long.valueOf(jwt.getSubject())}.
+ * The id of the authenticated user, from the {@code sub} of the access token.
  * <p>
- * The owner always comes from here, never from the body or the URL: those the client can write.
+ * The owner of a resource always comes from here, never from the body or the URL, which the client
+ * controls.
  */
 @Target(ElementType.PARAMETER)
 @Retention(RetentionPolicy.RUNTIME)

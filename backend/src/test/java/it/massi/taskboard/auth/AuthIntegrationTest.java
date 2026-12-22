@@ -18,9 +18,6 @@ import it.massi.taskboard.user.AppUser;
 import it.massi.taskboard.user.Role;
 import it.massi.taskboard.user.UserRepository;
 
-/**
- * Registration, login, refresh tokens, logout and roles, through the real HTTP API.
- */
 class AuthIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
@@ -139,9 +136,7 @@ class AuthIntegrationTest extends AbstractIntegrationTest {
                         """.formatted(id));
     }
 
-    /**
-     * The payload is readable by anyone: check that it holds only what it should.
-     */
+    /** Anyone can read the payload: check that it holds only what it should. */
     @Test
     void theAccessTokenContainsIdUsernameAndRolesAndNothingElse() {
         Long id = register("alice");
@@ -272,9 +267,6 @@ class AuthIntegrationTest extends AbstractIntegrationTest {
         assertThat(refresh("not-a-real-token")).hasStatus(HttpStatus.UNAUTHORIZED);
     }
 
-    /**
-     * Only the hash of the refresh tokens is in the database.
-     */
     @Test
     void refreshTokensAreStoredOnlyAsHashes() {
         register("alice");
@@ -287,8 +279,8 @@ class AuthIntegrationTest extends AbstractIntegrationTest {
     // --- logout ---
 
     /**
-     * After logout the refresh token is dead. The access token, instead, still works until it expires:
-     * it is stateless, the server has nothing to cancel. This is the known limit of JWT.
+     * After logout the refresh token is dead. The access token still works until it expires, because it is
+     * stateless.
      */
     @Test
     void logoutRevokesTheRefreshTokenButNotTheAccessToken() {
@@ -310,8 +302,7 @@ class AuthIntegrationTest extends AbstractIntegrationTest {
     // --- roles ---
 
     /**
-     * The role in the token is a photograph: a promotion counts only from the next token,
-     * and the refresh reads the role again from the database.
+     * A promotion applies only from the next token: the refresh reads the role again from the database.
      */
     @Test
     void theAdminEndpointsAreOnlyForAdminsAndAPromotionCountsFromTheNextToken() {

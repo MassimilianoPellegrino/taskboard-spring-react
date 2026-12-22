@@ -23,16 +23,13 @@ import it.massi.taskboard.user.Role;
 import it.massi.taskboard.user.UserRepository;
 
 /**
- * Tests of {@link TaskRepository} on a real PostgreSQL, started in Docker by Testcontainers.
- * <p>
- * Flyway applies the real migrations, and {@code ddl-auto: validate} checks that the entities match them.
- * Every test runs in a transaction that is rolled back at the end: the tests do not see each other's data.
+ * On a real PostgreSQL: Flyway applies the real migrations, and {@code ddl-auto: validate} checks that the
+ * entities match them.
  */
 @DataJpaTest
 @Testcontainers
 class TaskRepositoryTest {
 
-    // static: one container for the whole class, not one per test
     @Container
     @ServiceConnection
     static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:17");
@@ -58,8 +55,8 @@ class TaskRepositoryTest {
     }
 
     /**
-     * Guards the derived query: if a {@code getProjectId()} is ever added to {@link Task},
-     * Spring Data reads it as a property and this query breaks (see the Javadoc of the repository).
+     * Guards the derived query: if a {@code getProjectId()} were added to {@link Task}, Spring Data would
+     * read it as a property and this query would break.
      */
     @Test
     void findByProjectIdAndProjectOwnerIdReturnsOnlyTheTasksOfThatProject() {
@@ -77,8 +74,8 @@ class TaskRepositoryTest {
     }
 
     /**
-     * The safety belt of the query: asked with the id of another user, a project with tasks
-     * gives an empty page, even when the caller forgets to check the owner first.
+     * A project with tasks gives an empty page to another user, even when the caller forgets to check the
+     * owner first.
      */
     @Test
     void findByProjectIdAndProjectOwnerIdFindsNothingForAnotherUser() {
@@ -90,9 +87,6 @@ class TaskRepositoryTest {
         assertThat(page.getTotalElements()).isZero();
     }
 
-    /**
-     * The heart of "every user sees only their own tasks": the path task → project → owner.
-     */
     @Test
     void findByProjectOwnerIdReturnsOnlyTheTasksOfThatUser() {
         Project bobsProject = projectRepository.save(new Project("Bob's garden", bob));

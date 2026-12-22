@@ -1,6 +1,3 @@
-// Tests of the API client: the logic that is easy to get wrong and hard to try by hand.
-// fetch is replaced by a fake backend (vi.fn) that answers according to the URL.
-
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 import { ApiError, apiFetch, onSessionExpired, setAccessToken } from './client'
 
@@ -23,7 +20,6 @@ let fetchMock: Mock<(path: string, init: RequestInit) => Promise<Response>>
 let stopListening: () => void
 let sessionExpired: Mock<() => void>
 
-/** The calls to one URL. */
 const callsTo = (path: string) => fetchMock.mock.calls.filter((call) => call[0] === path)
 
 function deleteCookie(name: string) {

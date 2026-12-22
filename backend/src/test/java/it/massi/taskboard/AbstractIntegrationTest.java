@@ -23,16 +23,12 @@ import jakarta.servlet.http.Cookie;
 import com.jayway.jsonpath.JsonPath;
 
 /**
- * The base of the integration tests: the whole application, nothing replaced,
- * real security included, on a throwaway PostgreSQL.
+ * The whole application, real security included, on a throwaway PostgreSQL.
  * <p>
- * <b>One container for all the integration test classes</b> ("singleton container"): started once
- * in the static block, stopped by Testcontainers when the JVM ends. Not {@code @Container}: that
- * would stop it at the end of each class, while Spring reuses the same application context
- * (and its connection pool) for the next class. One context and one database: much faster.
+ * One container for all the integration test classes, and not {@code @Container}: that would stop it at the
+ * end of each class, while Spring reuses the same application context for the next one.
  * <p>
- * {@code @SpringBootTest} does NOT roll back after each test: the tables are emptied before each one.
- * The helper methods go through the real HTTP API, as a client would: register, log in, create.
+ * {@code @SpringBootTest} does not roll back: the tables are emptied before each test.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -41,10 +37,8 @@ public abstract class AbstractIntegrationTest {
 
     protected static final String PASSWORD = "correct-horse-battery";
 
-    /** The cookie with the refresh token. */
     protected static final String REFRESH_COOKIE = "refresh_token";
 
-    /** The cookie and the header of the CSRF token (Spring Security's names). */
     protected static final String XSRF_COOKIE = "XSRF-TOKEN";
     protected static final String XSRF_HEADER = "X-XSRF-TOKEN";
 
@@ -63,21 +57,12 @@ public abstract class AbstractIntegrationTest {
 
     @BeforeEach
     void emptyTheTables() {
-        // TRUNCATE empties them all at once; CASCADE because they point to each other;
-        // RESTART IDENTITY starts the ids from 1 again
         jdbc.execute("TRUNCATE refresh_tokens, tasks, projects, users RESTART IDENTITY CASCADE");
     }
 
-    /** An access token and a refresh token, as returned by login and refresh. */
     protected record Tokens(String accessToken, String refreshToken) {
     }
 
-    /**
-     * Registers a user with {@link #PASSWORD}.
-     *
-     * @param username the username
-     * @return the id of the new user
-     */
     protected Long register(String username) {
         MvcTestResult result = mvc.post().uri("/api/auth/register")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -89,12 +74,6 @@ public abstract class AbstractIntegrationTest {
         return ((Number) JsonPath.read(body(result), "$.id")).longValue();
     }
 
-    /**
-     * Logs in with {@link #PASSWORD}.
-     *
-     * @param username the username
-     * @return the tokens
-     */
     protected Tokens login(String username) {
         MvcTestResult result = mvc.post().uri("/api/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -106,23 +85,12 @@ public abstract class AbstractIntegrationTest {
         return tokens(result);
     }
 
-    /**
-     * Registers a user and logs in.
-     *
-     * @param username the username
-     * @return the access token
-     */
     protected String accessTokenOfNewUser(String username) {
         register(username);
         return login(username).accessToken();
     }
 
-    /**
-     * Gets a CSRF token, as the frontend does: {@code GET /api/auth/csrf}, then the value
-     * of the {@code XSRF-TOKEN} cookie it sets.
-     *
-     * @return the token, to send both as the cookie and as the {@code X-XSRF-TOKEN} header
-     */
+    /** Gets a CSRF token as the frontend does, from the cookie set by {@code GET /api/auth/csrf}. */
     protected String csrfToken() {
         MvcTestResult result = mvc.get().uri("/api/auth/csrf").exchange();
         assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
@@ -131,13 +99,7 @@ public abstract class AbstractIntegrationTest {
         return cookie.getValue();
     }
 
-    /**
-     * Asks for a new pair of tokens, as a browser would: the refresh token in its cookie,
-     * the CSRF token in its cookie and in the header.
-     *
-     * @param refreshToken the refresh token to exchange
-     * @return the result, to check its status
-     */
+    /** As a browser would: both tokens in their cookies, and the CSRF token also in the header. */
     protected MvcTestResult refresh(String refreshToken) {
         String csrf = csrfToken();
         return mvc.post().uri("/api/auth/refresh")
@@ -146,12 +108,6 @@ public abstract class AbstractIntegrationTest {
                 .exchange();
     }
 
-    /**
-     * Logs out, as a browser would.
-     *
-     * @param refreshToken the refresh token in the cookie
-     * @return the result, to check its status
-     */
     protected MvcTestResult logout(String refreshToken) {
         String csrf = csrfToken();
         return mvc.post().uri("/api/auth/logout")
@@ -160,13 +116,6 @@ public abstract class AbstractIntegrationTest {
                 .exchange();
     }
 
-    /**
-     * Creates a project for the user of the token.
-     *
-     * @param accessToken the token
-     * @param name        the name of the project
-     * @return the id of the new project
-     */
     protected Long createProject(String accessToken, String name) {
         MvcTestResult result = mvc.post().uri("/api/projects")
                 .header(HttpHeaders.AUTHORIZATION, bearer(accessToken))
@@ -179,14 +128,6 @@ public abstract class AbstractIntegrationTest {
         return ((Number) JsonPath.read(body(result), "$.id")).longValue();
     }
 
-    /**
-     * Creates a task in a project, for the user of the token.
-     *
-     * @param accessToken the token
-     * @param title       the title of the task
-     * @param projectId   the project
-     * @return the id of the new task
-     */
     protected Long createTask(String accessToken, String title, Long projectId) {
         MvcTestResult result = mvc.post().uri("/api/tasks")
                 .header(HttpHeaders.AUTHORIZATION, bearer(accessToken))
@@ -199,35 +140,16 @@ public abstract class AbstractIntegrationTest {
         return ((Number) JsonPath.read(body(result), "$.id")).longValue();
     }
 
-    /**
-     * The value of the {@code Authorization} header for a token.
-     *
-     * @param accessToken the token
-     * @return {@code "Bearer " + token}
-     */
     protected static String bearer(String accessToken) {
         return "Bearer " + accessToken;
     }
 
-    /**
-     * Reads the tokens from a login or refresh response: the access token from the body,
-     * the refresh token from its cookie.
-     *
-     * @param result the response
-     * @return the tokens
-     */
     protected static Tokens tokens(MvcTestResult result) {
         Cookie cookie = result.getResponse().getCookie(REFRESH_COOKIE);
         assertThat(cookie).as("refresh token cookie").isNotNull();
         return new Tokens(JsonPath.read(body(result), "$.accessToken"), cookie.getValue());
     }
 
-    /**
-     * The body of a response, as text.
-     *
-     * @param result the response
-     * @return the body
-     */
     protected static String body(MvcTestResult result) {
         try {
             return result.getResponse().getContentAsString();

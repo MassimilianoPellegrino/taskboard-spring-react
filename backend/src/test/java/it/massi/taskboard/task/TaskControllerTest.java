@@ -33,17 +33,10 @@ import it.massi.taskboard.project.ProjectResponse;
 import it.massi.taskboard.security.SecurityConfig;
 
 /**
- * Tests of the HTTP contract of {@link TaskController}: URLs, JSON, status codes,
- * {@code @Valid}, the error responses of {@code GlobalExceptionHandler}, and security.
+ * The HTTP contract of {@link TaskController}, with the service replaced by a mock.
  * <p>
- * {@code @WebMvcTest} starts only the web part of Spring: {@link TaskService} is replaced by a mock.
- * <ul>
- *   <li>{@code @Import(SecurityConfig.class)}: the slice does not scan {@code @Configuration} classes,
- *       so without it the default security would apply (with CSRF, and every POST would get 403).</li>
- *   <li>{@code @ActiveProfiles("test")}: the JWT key of {@code application-test.yml}, no {@code .env}.</li>
- *   <li>{@code jwt()}: makes the request look as if it carried a valid access token,
- *       without creating or signing one. The {@code sub} is the id {@code @CurrentUserId} reads.</li>
- * </ul>
+ * {@code @Import(SecurityConfig.class)}: the slice does not scan {@code @Configuration} classes, so without
+ * it the default security would apply, and every POST would get 403 for CSRF.
  */
 @WebMvcTest(TaskController.class)
 @Import(SecurityConfig.class)
@@ -256,7 +249,6 @@ class TaskControllerTest {
 
     @Test
     void deleteUnknownTaskReturns404() {
-        // deleteById returns void, so the stubbing starts with the answer: willThrow(...).given(mock)
         willThrow(new TaskNotFoundException(99L)).given(service).deleteById(99L, ALICE);
 
         assertThat(mvc.delete().uri("/api/tasks/99").with(alice()))

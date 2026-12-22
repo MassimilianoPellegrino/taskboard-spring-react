@@ -4,15 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/**
- * The JSON body of {@code POST /api/auth/register}.
- * <p>
- * No role here: whoever registers is a {@code USER}. A role field would let anyone
- * make themselves {@code ADMIN} (mass assignment).
- *
- * @param username the name used to log in
- * @param password the password, in clear: it travels only over HTTPS and is saved only as a hash
- */
+/** There is no role here on purpose: it would let anyone register as {@code ADMIN} (mass assignment). */
 public record RegisterRequest(
         @NotBlank(message = "Username is required")
         @Size(min = 3, max = 50, message = "Username must be between 3 and 50 characters")

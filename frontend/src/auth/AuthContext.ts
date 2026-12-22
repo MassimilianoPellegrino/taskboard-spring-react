@@ -1,6 +1,3 @@
-// Who is logged in, available to every component with useAuth().
-// The state lives in AuthProvider; here only its type, the context and the hook.
-
 import { createContext, useContext } from 'react'
 import type { User } from '../api/types'
 

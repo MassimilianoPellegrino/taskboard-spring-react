@@ -3,75 +3,58 @@ spring:
     name: taskboard
 
   config:
-    # Locally, the secrets are in the .env file at the root of the repository (not in git):
-    # the same file docker compose reads. The app usually starts from backend/, so the file is
-    # one folder up (../.env); .env is also tried, for a start from the root folder.
-    # "optional:" = no error if the file is missing, as in production (and in the Docker image).
-    # "[.properties]" = read it as a properties file: DB_PASSWORD=... has that format.
+    # Locally the secrets are in .env, the same file docker compose reads: ../.env when starting from backend/.
     # A real environment variable with the same name wins over the file.
     import: optional:file:../.env[.properties],optional:file:.env[.properties]
 
   datasource:
     # The local database: compose.dev.yaml starts it and publishes its port (see the README).
-    # In docker compose this URL is replaced by the SPRING_DATASOURCE_URL variable.
     url: jdbc:postgresql://localhost:5432/taskboard
     username: taskboard
-    # No password in this file: DB_PASSWORD comes from the environment (production)
-    # or from .env (local). Without either, Spring passes the text "${DB_PASSWORD}" as it is,
-    # the database rejects it ("password authentication failed") and the app does not start.
+    # From the environment or from .env: without either, the app does not start.
     password: ${DB_PASSWORD}
 
   security:
     oauth2:
       resourceserver:
         jwt:
-          # The roles are in the "roles" claim of our tokens (default: "scope");
-          # ["ADMIN"] becomes the authority ROLE_ADMIN, which hasRole("ADMIN") looks for.
+          # our tokens have the roles in "roles" (default: "scope"); hasRole("ADMIN") looks for ROLE_ADMIN
           authorities-claim-name: roles
           authority-prefix: ROLE_
 
   jpa:
     hibernate:
-      # Flyway creates and changes the schema; Hibernate only checks that the entities match it.
+      # Flyway owns the schema: Hibernate only checks that the entities match it.
       ddl-auto: validate
-    # Prints every SQL query in the console, to see what Hibernate really does.
     show-sql: true
-    # Closes the database connection when the service method ends, not after the JSON is written.
     open-in-view: false
 
   data:
     web:
       pageable:
-        # A client cannot ask for more than 100 tasks in one page.
         max-page-size: 100
 
 taskboard:
   welcome-message: Welcome to TaskBoard
 
   jwt:
-    # The key that signs the access tokens (HS256): Base64 of at least 32 random bytes.
-    # Like DB_PASSWORD it is a secret: it comes from the environment or from .env, never from git.
-    # Whoever has it can create a valid token for any user.
+    # Signs the access tokens (HS256): Base64 of at least 32 random bytes, from the environment or from .env.
     secret: ${JWT_SECRET}
-    # Short: a stolen access token works only until it expires, nobody can revoke it.
+    # Short, because an access token cannot be revoked. The refresh token can: it is in the database.
     access-token-expiration: 15m
-    # Long, but stored in the database: it can be revoked (logout, reuse detected).
     refresh-token-expiration: 7d
 
   refresh-cookie:
-    # The refresh token travels in an HttpOnly cookie: JavaScript cannot read it, so an XSS cannot steal it.
-    # Secure: sent only over HTTPS (browsers make an exception for http://localhost).
-    # Turn it off only if you serve the app over plain HTTP on a host that is not localhost.
+    # Browsers make an exception for http://localhost.
+    # Turn it off only to serve the app over plain HTTP on another host.
     secure: true
 
   cors:
-    # The origins (protocol + host + port) whose JavaScript may read our responses.
-    # Vite, the React dev server, runs on 5173. In production: the frontend's domain.
+    # The Vite dev server. In production: the domain of the frontend, if it is not the same.
     allowed-origins: http://localhost:5173
 
 springdoc:
-  # The API documentation (/v3/api-docs) and Swagger UI are turned on only in the dev profile
-  # (application-dev.yml): in production they would be a map of the API for anyone.
+  # Turned on only by the dev profile (application-dev.yml).
   api-docs:
     enabled: false
   swagger-ui:

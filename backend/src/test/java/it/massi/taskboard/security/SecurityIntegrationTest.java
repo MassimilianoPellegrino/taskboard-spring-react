@@ -46,9 +46,7 @@ class SecurityIntegrationTest extends AbstractIntegrationTest {
                 .hasStatus(HttpStatus.UNAUTHORIZED);
     }
 
-    /**
-     * The historical JWT flaw: a token "signed with no algorithm". Only HS256 is accepted.
-     */
+    /** A token "signed with no algorithm": only HS256 is accepted. */
     @Test
     void aTokenWithAlgNoneReturns401() {
         String token = accessTokenOfNewUser("alice");
