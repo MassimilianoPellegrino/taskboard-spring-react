@@ -1,5 +1,8 @@
 # TaskBoard
 
+[![CI](https://github.com/MassimilianoPellegrino/taskboard-spring-react/actions/workflows/ci.yml/badge.svg)](https://github.com/MassimilianoPellegrino/taskboard-spring-react/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
+
 A small full-stack task manager: users register, log in, create projects and keep the tasks of each project.
 Every user sees only their own data.
 
@@ -124,3 +127,14 @@ compose.yaml      the whole stack
 compose.dev.yaml  publishes the database port, for development
 .env.example      the variables to put in .env (which is not in git)
 ```
+
+## Known limitations
+
+- **No limit on login attempts.** A public deployment would need rate limiting on `/api/auth/login`.
+- **Expired refresh tokens stay in the database.** They no longer work, but nothing deletes the old rows.
+- **Projects and tasks cannot be renamed**, and a completed task cannot be reopened.
+- **The first admin is made by hand**, with an `UPDATE` in the database.
+
+## License
+
+[MIT](LICENSE)
