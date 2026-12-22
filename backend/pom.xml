@@ -11,20 +11,23 @@
 	<groupId>it.massi</groupId>
 	<artifactId>taskboard</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
-	<url/>
+	<name>TaskBoard</name>
+	<description>The REST API of TaskBoard, a small full-stack task manager</description>
+	<url>https://github.com/MassimilianoPellegrino/taskboard-spring-react</url>
 	<licenses>
-		<license/>
+		<license>
+			<name>MIT</name>
+			<url>https://opensource.org/license/mit</url>
+		</license>
 	</licenses>
 	<developers>
-		<developer/>
+		<developer>
+			<name>Massimiliano Pellegrino</name>
+		</developer>
 	</developers>
 	<scm>
-		<connection/>
-		<developerConnection/>
-		<tag/>
-		<url/>
+		<connection>scm:git:https://github.com/MassimilianoPellegrino/taskboard-spring-react.git</connection>
+		<url>https://github.com/MassimilianoPellegrino/taskboard-spring-react</url>
 	</scm>
 	<properties>
 		<java.version>21</java.version>
