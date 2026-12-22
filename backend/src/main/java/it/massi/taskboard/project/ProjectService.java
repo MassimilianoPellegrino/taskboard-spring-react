@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import it.massi.taskboard.user.UserRepository;
 
 /**
- * The business logic for projects: creating and reading them, always for one user.
+ * The business logic for projects: creating, reading and deleting them, always for one user.
  * <p>
  * Like {@code TaskService}, it returns {@link ProjectResponse}, never the entity.
  * The {@code ownerId} parameter always comes from the access token, never from the request.
@@ -71,5 +71,21 @@ public class ProjectService {
         return repository.findByIdAndOwnerId(id, ownerId)
                 .map(ProjectResponse::from)
                 .orElseThrow(() -> new ProjectNotFoundException(id));
+    }
+
+    /**
+     * Deletes a project of a user, with all its tasks.
+     * <p>
+     * The tasks are deleted by the database ({@code ON DELETE CASCADE} on their foreign key).
+     *
+     * @param id      the id of the project
+     * @param ownerId the id of the user
+     * @throws ProjectNotFoundException if it does not exist or belongs to someone else
+     */
+    @Transactional
+    public void deleteById(Long id, Long ownerId) {
+        Project project = repository.findByIdAndOwnerId(id, ownerId)
+                .orElseThrow(() -> new ProjectNotFoundException(id));
+        repository.delete(project);
     }
 }

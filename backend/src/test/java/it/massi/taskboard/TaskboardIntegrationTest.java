@@ -78,6 +78,25 @@ class TaskboardIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void deletingAProjectDeletesItsTasksAndNothingElse() {
+        String token = accessTokenOfNewUser("alice");
+        Long deleted = createProject(token, "Move house");
+        createTask(token, "Pack boxes", deleted);
+        createTask(token, "Call the movers", deleted);
+        Long kept = createProject(token, "Garden");
+        Long keptTask = createTask(token, "Plant tomatoes", kept);
+
+        assertThat(mvc.delete().uri("/api/projects/" + deleted).header(HttpHeaders.AUTHORIZATION, bearer(token)))
+                .hasStatus(HttpStatus.NO_CONTENT);
+
+        assertThat(mvc.get().uri("/api/projects/" + deleted).header(HttpHeaders.AUTHORIZATION, bearer(token)))
+                .hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(mvc.get().uri("/api/projects/" + kept).header(HttpHeaders.AUTHORIZATION, bearer(token)))
+                .hasStatusOk();
+        assertThat(taskRepository.findAll()).extracting(Task::getId).containsExactly(keptTask);
+    }
+
+    @Test
     void createATaskInAProjectThatDoesNotExistReturns422AndSavesNothing() {
         String token = accessTokenOfNewUser("alice");
 

@@ -75,6 +75,15 @@ class OwnershipIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void bobCannotDeleteAlicesProject() {
+        assertThat(mvc.delete().uri("/api/projects/" + alicesProject).header(HttpHeaders.AUTHORIZATION, bearer(bob)))
+                .hasStatus(HttpStatus.NOT_FOUND);
+
+        // the task is still there, so its project is too
+        assertThat(taskRepository.existsById(alicesTask)).isTrue();
+    }
+
+    @Test
     void bobCannotAddATaskToAlicesProject() {
         assertThat(mvc.post().uri("/api/tasks")
                 .header(HttpHeaders.AUTHORIZATION, bearer(bob))
