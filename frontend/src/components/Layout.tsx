@@ -1,32 +1,30 @@
-import { Button, Container, Navbar } from 'react-bootstrap'
-import { Link, Outlet } from 'react-router'
+import { Button } from 'react-bootstrap'
+import { Outlet } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
+import { Brand } from './Brand'
 
 export function Layout() {
   const { state, logout } = useAuth()
 
   return (
     <>
-      <Navbar bg="dark" data-bs-theme="dark" className="mb-4">
-        <Container>
-          <Navbar.Brand as={Link} to="/">
-            TaskBoard
-          </Navbar.Brand>
-          {state.status === 'authenticated' && (
-            <div className="d-flex align-items-center gap-3">
-              <Navbar.Text>
-                Signed in as <strong>{state.user.username}</strong>
-              </Navbar.Text>
-              <Button variant="outline-light" size="sm" onClick={() => void logout()}>
-                Log out
-              </Button>
-            </div>
-          )}
-        </Container>
-      </Navbar>
-      <Container>
+      <header className="topbar">
+        <Brand />
+        {state.status === 'authenticated' && (
+          <div className="user">
+            <span className="user-name">
+              <span className="visually-hidden">Signed in as </span>
+              {state.user.username}
+            </span>
+            <Button variant="quiet" className="align-end" onClick={() => void logout()}>
+              Log out
+            </Button>
+          </div>
+        )}
+      </header>
+      <main className="page">
         <Outlet />
-      </Container>
+      </main>
     </>
   )
 }

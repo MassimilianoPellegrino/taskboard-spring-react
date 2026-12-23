@@ -1,9 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Alert, Button, Card, Form, InputGroup, ListGroup, Spinner } from 'react-bootstrap'
+import { Alert, Button, Form } from 'react-bootstrap'
 import { Link } from 'react-router'
 import { createProject, getProjects } from '../api/taskboard'
 import type { Project } from '../api/types'
 import { errorMessage, fieldErrors } from '../components/errors'
+import { ChevronRightIcon } from '../components/icons'
+import { Loading } from '../components/Loading'
 
 export function ProjectsPage() {
   const [projects, setProjects] = useState<Project[] | null>(null)
@@ -44,41 +46,48 @@ export function ProjectsPage() {
 
   return (
     <>
-      <h1 className="h3 mb-4">Your projects</h1>
+      <title>Your projects · TaskBoard</title>
+      <h1>Your projects</h1>
 
-      <Card className="mb-4">
-        <Card.Body>
-          <Form onSubmit={handleCreate} noValidate>
-            <InputGroup hasValidation>
-              <Form.Control
-                placeholder="New project name"
-                aria-label="New project name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                isInvalid={nameError !== null}
-              />
-              <Button type="submit" disabled={submitting}>
-                Add project
-              </Button>
-              <Form.Control.Feedback type="invalid">{nameError}</Form.Control.Feedback>
-            </InputGroup>
-          </Form>
-        </Card.Body>
-      </Card>
+      <Form onSubmit={handleCreate} noValidate className="add-form">
+        <Form.Control
+          placeholder="New project"
+          aria-label="New project name"
+          aria-describedby="project-name-error"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          isInvalid={nameError !== null}
+        />
+        <Button type="submit" disabled={submitting}>
+          Add project
+        </Button>
+        <Form.Control.Feedback type="invalid" id="project-name-error" className={nameError !== null ? 'd-block' : ''}>
+          {nameError}
+        </Form.Control.Feedback>
+      </Form>
 
       {loadError !== null && <Alert variant="danger">{loadError}</Alert>}
-      {projects === null && loadError === null && <Spinner animation="border" />}
+      {projects === null && loadError === null && <Loading />}
       {projects !== null && projects.length === 0 && (
-        <p className="text-body-secondary">No projects yet: create the first one above.</p>
+        <div className="empty">
+          <strong>No projects yet</strong>
+          Give the first one a name, then add its tasks.
+        </div>
       )}
       {projects !== null && projects.length > 0 && (
-        <ListGroup>
+        <ul className="rows">
           {projects.map((project) => (
-            <ListGroup.Item key={project.id} action as={Link} to={`/projects/${project.id}`}>
-              {project.name}
-            </ListGroup.Item>
+            <li key={project.id}>
+              <Link to={`/projects/${project.id}`} className="project-link">
+                <span className="monogram" aria-hidden="true">
+                  {[...project.name.trim()][0]?.toUpperCase()}
+                </span>
+                <span className="text-break">{project.name}</span>
+                <ChevronRightIcon />
+              </Link>
+            </li>
           ))}
-        </ListGroup>
+        </ul>
       )}
     </>
   )

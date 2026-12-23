@@ -1,5 +1,5 @@
-import { Spinner } from 'react-bootstrap'
 import { Navigate, Outlet, useLocation } from 'react-router'
+import { Loading } from '../components/Loading'
 import { useAuth } from './AuthContext'
 
 /**
@@ -11,13 +11,7 @@ export function RequireAuth() {
   const location = useLocation()
 
   if (state.status === 'loading') {
-    return (
-      <div className="d-flex justify-content-center mt-5">
-        <Spinner animation="border" role="status">
-          <span className="visually-hidden">Loading...</span>
-        </Spinner>
-      </div>
-    )
+    return <Loading />
   }
   if (state.status === 'anonymous') {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />

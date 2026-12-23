@@ -64,6 +64,10 @@ export function completeTask(id: number): Promise<Task> {
   return apiFetch<Task>(`/api/tasks/${id}/complete`, { method: 'POST' })
 }
 
+export function reopenTask(id: number): Promise<Task> {
+  return apiFetch<Task>(`/api/tasks/${id}/reopen`, { method: 'POST' })
+}
+
 export function deleteTask(id: number): Promise<void> {
   return apiFetch<void>(`/api/tasks/${id}`, { method: 'DELETE' })
 }

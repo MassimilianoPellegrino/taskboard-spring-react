@@ -1,10 +1,21 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { Alert, Badge, Button, Card, Form, InputGroup, ListGroup, Modal, Pagination, Spinner } from 'react-bootstrap'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { Alert, Button, Form, Modal } from 'react-bootstrap'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ApiError } from '../api/client'
-import { completeTask, createTask, deleteProject, deleteTask, getProject, getProjectTasks } from '../api/taskboard'
+import {
+  completeTask,
+  createTask,
+  deleteProject,
+  deleteTask,
+  getProject,
+  getProjectTasks,
+  PAGE_SIZE,
+  reopenTask,
+} from '../api/taskboard'
 import type { Page, Project, Task } from '../api/types'
 import { errorMessage, fieldErrors } from '../components/errors'
+import { ArrowLeftIcon, TrashIcon } from '../components/icons'
+import { Loading } from '../components/Loading'
 
 export function ProjectTasksPage() {
   const projectId = Number(useParams().id)
@@ -22,6 +33,7 @@ export function ProjectTasksPage() {
   const [submitting, setSubmitting] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const headingRef = useRef<HTMLHeadingElement>(null)
 
   const loadTasks = useCallback(() => getProjectTasks(projectId, pageNumber).then(setTasks), [projectId, pageNumber])
 
@@ -48,12 +60,27 @@ export function ProjectTasksPage() {
     }
   }, [projectId, pageNumber])
 
-  /** Runs a change, then reloads the current page: counts and pages stay right. */
-  async function change(action: () => Promise<unknown>) {
+  async function handleToggle(task: Task) {
     setError(null)
     try {
-      await action()
+      await (task.completed ? reopenTask(task.id) : completeTask(task.id))
       await loadTasks()
+    } catch (e) {
+      setError(errorMessage(e))
+    }
+  }
+
+  async function handleDelete(task: Task) {
+    setError(null)
+    try {
+      await deleteTask(task.id)
+      // The button that had the focus is gone: without this, keyboard users restart from the top of the page.
+      headingRef.current?.focus()
+      if (tasks?.content.length === 1 && pageNumber > 0) {
+        goToPage(pageNumber - 1)
+      } else {
+        await loadTasks()
+      }
     } catch (e) {
       setError(errorMessage(e))
     }
@@ -66,7 +93,13 @@ export function ProjectTasksPage() {
     try {
       await createTask(title, projectId)
       setTitle('')
-      await loadTasks()
+      // Tasks are ordered by id, so the new one is on the last page: go there, or it seems that nothing happened.
+      const lastPage = Math.floor((tasks?.page.totalElements ?? 0) / PAGE_SIZE)
+      if (lastPage !== pageNumber) {
+        goToPage(lastPage)
+      } else {
+        await loadTasks()
+      }
     } catch (e) {
       setTitleError(fieldErrors(e).title ?? errorMessage(e))
     } finally {
@@ -100,20 +133,22 @@ export function ProjectTasksPage() {
     )
   }
 
+  const total = tasks?.page.totalElements ?? 0
+
   return (
     <>
-      <p className="mb-2">
-        <Link to="/">&larr; All projects</Link>
-      </p>
-      <div className="d-flex align-items-start gap-3 mb-4">
-        <h1 className="h3 mb-0 text-break">{project?.name ?? 'Loading...'}</h1>
+      <title>{`${project?.name ?? 'Project'} · TaskBoard`}</title>
+      <Link to="/" className="back-link">
+        <ArrowLeftIcon />
+        All projects
+      </Link>
+      <div className="d-flex align-items-start justify-content-between gap-3">
+        <h1 ref={headingRef} tabIndex={-1} className="mb-0 text-break">
+          {project?.name}
+        </h1>
         {project !== null && (
-          <Button
-            size="sm"
-            variant="outline-danger"
-            className="ms-auto flex-shrink-0"
-            onClick={() => setConfirmingDelete(true)}
-          >
+          <Button variant="outline-danger" className="flex-shrink-0" onClick={() => setConfirmingDelete(true)}>
+            <TrashIcon />
             Delete project
           </Button>
         )}
@@ -129,7 +164,7 @@ export function ProjectTasksPage() {
           <strong>{project?.name}</strong> and all its tasks will be deleted. This cannot be undone.
         </Modal.Body>
         <Modal.Footer>
-          <Button variant="secondary" onClick={() => setConfirmingDelete(false)}>
+          <Button variant="quiet" onClick={() => setConfirmingDelete(false)}>
             Cancel
           </Button>
           <Button variant="danger" disabled={deleting} onClick={() => void handleDeleteProject()}>
@@ -138,66 +173,75 @@ export function ProjectTasksPage() {
         </Modal.Footer>
       </Modal>
 
-      <Card className="mb-4">
-        <Card.Body>
-          <Form onSubmit={handleCreate} noValidate>
-            <InputGroup hasValidation>
-              <Form.Control
-                placeholder="New task"
-                aria-label="New task title"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                isInvalid={titleError !== null}
-              />
-              <Button type="submit" disabled={submitting || project === null}>
-                Add task
-              </Button>
-              <Form.Control.Feedback type="invalid">{titleError}</Form.Control.Feedback>
-            </InputGroup>
-          </Form>
-        </Card.Body>
-      </Card>
+      <Form onSubmit={handleCreate} noValidate className="add-form">
+        <Form.Control
+          placeholder="New task"
+          aria-label="New task title"
+          aria-describedby="task-title-error"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          isInvalid={titleError !== null}
+        />
+        <Button type="submit" disabled={submitting || project === null}>
+          Add task
+        </Button>
+        <Form.Control.Feedback type="invalid" id="task-title-error" className={titleError !== null ? 'd-block' : ''}>
+          {titleError}
+        </Form.Control.Feedback>
+      </Form>
 
       {error !== null && <Alert variant="danger">{error}</Alert>}
-      {tasks === null && error === null && <Spinner animation="border" />}
-      {tasks !== null && tasks.page.totalElements === 0 && (
-        <p className="text-body-secondary">No tasks in this project yet.</p>
+      {tasks === null && error === null && <Loading />}
+      {tasks !== null && total === 0 && (
+        <div className="empty">
+          <strong>No tasks yet</strong>
+          Add the first thing to do.
+        </div>
       )}
       {tasks !== null && tasks.content.length > 0 && (
-        <ListGroup className="mb-3">
+        <ul className="rows">
           {tasks.content.map((task) => (
-            <ListGroup.Item key={task.id} className="d-flex align-items-center gap-2">
-              <span className={task.completed ? 'text-decoration-line-through text-body-secondary' : ''}>
-                {task.title}
-              </span>
-              {task.completed && <Badge bg="success">Done</Badge>}
-              <div className="ms-auto d-flex gap-2">
-                {!task.completed && (
-                  <Button size="sm" variant="outline-success" onClick={() => void change(() => completeTask(task.id))}>
-                    Complete
-                  </Button>
-                )}
-                <Button size="sm" variant="outline-danger" onClick={() => void change(() => deleteTask(task.id))}>
-                  Delete
-                </Button>
-              </div>
-            </ListGroup.Item>
+            <li key={task.id} className={task.completed ? 'task task-done' : 'task'}>
+              <label className="task-label">
+                <input
+                  type="checkbox"
+                  className="task-check"
+                  checked={task.completed}
+                  onChange={() => void handleToggle(task)}
+                />
+                <span className="task-title">{task.title}</span>
+              </label>
+              <Button
+                variant="quiet-danger"
+                className="icon-button"
+                aria-label={`Delete: ${task.title}`}
+                title="Delete"
+                onClick={() => void handleDelete(task)}
+              >
+                <TrashIcon />
+              </Button>
+            </li>
           ))}
-        </ListGroup>
+        </ul>
       )}
       {tasks !== null && tasks.page.totalPages > 1 && (
-        <Pagination>
-          <Pagination.Prev disabled={pageNumber === 0} onClick={() => goToPage(pageNumber - 1)} />
-          <Pagination.Item active>
-            {pageNumber + 1} / {tasks.page.totalPages}
-          </Pagination.Item>
-          <Pagination.Next
+        <nav className="pager" aria-label="Pages of tasks">
+          <Button variant="quiet" disabled={pageNumber === 0} onClick={() => goToPage(pageNumber - 1)}>
+            Previous
+          </Button>
+          <span>
+            Page {pageNumber + 1} of {tasks.page.totalPages}, {total} tasks
+          </span>
+          <Button
+            variant="quiet"
             disabled={pageNumber + 1 >= tasks.page.totalPages}
             onClick={() => goToPage(pageNumber + 1)}
-          />
-        </Pagination>
+          >
+            Next
+          </Button>
+        </nav>
       )}
-      {tasks !== null && tasks.page.totalElements > 0 && tasks.content.length === 0 && (
+      {tasks !== null && total > 0 && tasks.content.length === 0 && (
         <Alert variant="info">
           This page is empty. <Alert.Link onClick={() => goToPage(0)}>Go to the first page</Alert.Link>
         </Alert>

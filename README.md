@@ -135,7 +135,7 @@ compose.dev.yaml  publishes the database port, for development
 - **Two tabs can end the session.** Each tab refreshes on its own: if two do it at the same moment, they send the
   same refresh token, it looks stolen, and the user has to log in again.
 - **Expired refresh tokens stay in the database.** They no longer work, but nothing deletes the old rows.
-- **Projects and tasks cannot be renamed**, and a completed task cannot be reopened.
+- **Projects and tasks cannot be renamed.**
 - **The first admin is made by hand**, with an `UPDATE` in the database.
 
 ## License
