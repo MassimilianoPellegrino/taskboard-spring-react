@@ -2,6 +2,7 @@ import { Button } from 'react-bootstrap'
 import { Outlet } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { Brand } from './Brand'
+import { LogOutIcon } from './icons'
 
 export function Layout() {
   const { state, logout } = useAuth()
@@ -16,7 +17,8 @@ export function Layout() {
               <span className="visually-hidden">Signed in as </span>
               {state.user.username}
             </span>
-            <Button variant="quiet" className="align-end" onClick={() => void logout()}>
+            <Button variant="outline-neutral" className="flex-shrink-0" onClick={() => void logout()}>
+              <LogOutIcon />
               Log out
             </Button>
           </div>
