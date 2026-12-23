@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 
 import it.massi.taskboard.AbstractIntegrationTest;
+import it.massi.taskboard.task.Task;
 import it.massi.taskboard.task.TaskRepository;
 
 /**
@@ -72,6 +73,18 @@ class OwnershipIntegrationTest extends AbstractIntegrationTest {
 
         // and nothing changed in the database
         assertThat(taskRepository.findById(alicesTask)).hasValueSatisfying(task -> assertThat(task.isCompleted()).isFalse());
+    }
+
+    @Test
+    void bobCannotReopenAlicesTask() {
+        Task task = taskRepository.findById(alicesTask).orElseThrow();
+        task.complete();
+        taskRepository.save(task);
+
+        assertThat(mvc.post().uri("/api/tasks/" + alicesTask + "/reopen").header(HttpHeaders.AUTHORIZATION, bearer(bob)))
+                .hasStatus(HttpStatus.NOT_FOUND);
+
+        assertThat(taskRepository.findById(alicesTask)).hasValueSatisfying(t -> assertThat(t.isCompleted()).isTrue());
     }
 
     @Test

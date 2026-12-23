@@ -82,6 +82,14 @@ public class TaskService {
         return TaskResponse.from(task);
     }
 
+    @Transactional
+    public TaskResponse reopen(Long id, Long ownerId) {
+        Task task = repository.findByIdAndProjectOwnerId(id, ownerId)
+                .orElseThrow(() -> new TaskNotFoundException(id));
+        task.reopen();
+        return TaskResponse.from(task);
+    }
+
     /**
      * Allows only {@link #SORTABLE_FIELDS}, and always adds the id at the end: with ties the order could
      * change from one query to the next, and a task could appear on two pages or on none.

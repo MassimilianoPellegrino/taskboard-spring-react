@@ -226,7 +226,7 @@ class TaskControllerTest {
                 .extractingPath("$.detail").isEqualTo("Project 99 does not exist");
     }
 
-    // --- POST /api/tasks/{id}/complete and DELETE /api/tasks/{id} ---
+    // --- POST /api/tasks/{id}/complete, POST /api/tasks/{id}/reopen and DELETE /api/tasks/{id} ---
 
     @Test
     void completeReturnsTheCompletedTask() {
@@ -236,6 +236,16 @@ class TaskControllerTest {
                 .hasStatusOk()
                 .bodyJson()
                 .extractingPath("$.completed").isEqualTo(true);
+    }
+
+    @Test
+    void reopenReturnsTheTaskNotCompleted() {
+        given(service.reopen(1L, ALICE)).willReturn(task(1L, "Buy milk", false));
+
+        assertThat(mvc.post().uri("/api/tasks/1/reopen").with(alice()))
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$.completed").isEqualTo(false);
     }
 
     @Test

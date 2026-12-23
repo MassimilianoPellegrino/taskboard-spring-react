@@ -192,4 +192,23 @@ class TaskServiceTest {
         assertThatThrownBy(() -> service.complete(99L, ALICE))
                 .isInstanceOf(TaskNotFoundException.class);
     }
+
+    // --- reopen ---
+
+    @Test
+    void reopenMarksTheTaskAsNotCompleted() {
+        Task task = new Task("Study Java", project);
+        task.complete();
+        given(taskRepository.findByIdAndProjectOwnerId(1L, ALICE)).willReturn(Optional.of(task));
+
+        assertThat(service.reopen(1L, ALICE).completed()).isFalse();
+    }
+
+    @Test
+    void reopenATaskThatIsNotTheUsersThrowsTaskNotFound() {
+        given(taskRepository.findByIdAndProjectOwnerId(99L, ALICE)).willReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.reopen(99L, ALICE))
+                .isInstanceOf(TaskNotFoundException.class);
+    }
 }
