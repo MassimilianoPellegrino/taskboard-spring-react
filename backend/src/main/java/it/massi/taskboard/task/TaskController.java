@@ -56,6 +56,11 @@ public class TaskController {
         return service.complete(id, userId);
     }
 
+    @PostMapping("/{id}/reopen")
+    public TaskResponse reopen(@PathVariable Long id, @CurrentUserId Long userId) {
+        return service.reopen(id, userId);
+    }
+
     @ApiResponse(responseCode = "204", description = "Deleted")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id, @CurrentUserId Long userId) {

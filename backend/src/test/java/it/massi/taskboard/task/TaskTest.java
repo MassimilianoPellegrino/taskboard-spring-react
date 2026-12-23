@@ -54,4 +54,14 @@ class TaskTest {
 
         assertThat(task.isCompleted()).isTrue();
     }
+
+    @Test
+    void reopenMarksTheTaskAsNotCompleted() {
+        Task task = new Task("Study Java", project);
+        task.complete();
+
+        task.reopen();
+
+        assertThat(task.isCompleted()).isFalse();
+    }
 }

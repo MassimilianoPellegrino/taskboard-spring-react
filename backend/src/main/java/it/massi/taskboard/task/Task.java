@@ -66,6 +66,10 @@ public class Task {
         this.completed = true;
     }
 
+    public void reopen() {
+        this.completed = false;
+    }
+
     @Override
     public String toString() {
         return "Task{id=" + id + ", title='" + title + "', completed=" + completed

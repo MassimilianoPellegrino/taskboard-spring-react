@@ -43,6 +43,20 @@ class TaskboardIntegrationTest extends AbstractIntegrationTest {
         assertThat(fromDatabase.isCompleted()).isTrue();
     }
 
+    /** The same guard, for {@link TaskService#reopen}. */
+    @Test
+    void reopenIsReallySavedInTheDatabase() {
+        Long alice = register("alice");
+        Long projectId = projectService.create("Learn Java", alice).id();
+        TaskResponse created = taskService.create("Study Java", projectId, alice);
+        taskService.complete(created.id(), alice);
+
+        taskService.reopen(created.id(), alice);
+
+        Task fromDatabase = taskRepository.findById(created.id()).orElseThrow();
+        assertThat(fromDatabase.isCompleted()).isFalse();
+    }
+
     @Test
     void createAProjectAddATaskAndListTheTasksOfTheProject() {
         String token = accessTokenOfNewUser("alice");
