@@ -43,3 +43,11 @@ export function ArrowLeftIcon() {
     </Icon>
   )
 }
+
+export function LogOutIcon() {
+  return (
+    <Icon size={18}>
+      <path d="M10 4H6a1.5 1.5 0 0 0-1.5 1.5v13A1.5 1.5 0 0 0 6 20h4M15 8l4 4-4 4M19 12H10" />
+    </Icon>
+  )
+}

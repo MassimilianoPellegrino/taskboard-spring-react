@@ -142,17 +142,9 @@ export function ProjectTasksPage() {
         <ArrowLeftIcon />
         All projects
       </Link>
-      <div className="d-flex align-items-start justify-content-between gap-3">
-        <h1 ref={headingRef} tabIndex={-1} className="mb-0 text-break">
-          {project?.name}
-        </h1>
-        {project !== null && (
-          <Button variant="outline-danger" className="flex-shrink-0" onClick={() => setConfirmingDelete(true)}>
-            <TrashIcon />
-            Delete project
-          </Button>
-        )}
-      </div>
+      <h1 ref={headingRef} tabIndex={-1} className="mb-0 text-break">
+        {project?.name}
+      </h1>
 
       <Modal show={confirmingDelete} onHide={() => setConfirmingDelete(false)} aria-labelledby="delete-project-title">
         <Modal.Header closeButton>
@@ -245,6 +237,12 @@ export function ProjectTasksPage() {
         <Alert variant="info">
           This page is empty. <Alert.Link onClick={() => goToPage(0)}>Go to the first page</Alert.Link>
         </Alert>
+      )}
+      {project !== null && (
+        <Button variant="outline-danger" onClick={() => setConfirmingDelete(true)}>
+          <TrashIcon />
+          Delete project
+        </Button>
       )}
     </>
   )

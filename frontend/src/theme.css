@@ -64,12 +64,40 @@ h1 {
 
 .btn-outline-danger {
   --bs-btn-color: var(--tb-danger);
-  --bs-btn-bg: #fff;
   --bs-btn-border-color: #e2b3af;
-  --bs-btn-hover-bg: var(--tb-danger);
+  --bs-btn-hover-color: var(--tb-danger);
+  --bs-btn-hover-bg: var(--tb-danger-soft);
   --bs-btn-hover-border-color: var(--tb-danger);
-  --bs-btn-active-bg: var(--tb-danger);
+  --bs-btn-active-color: var(--tb-danger);
+  --bs-btn-active-bg: var(--tb-danger-soft);
   --bs-btn-active-border-color: var(--tb-danger);
+}
+
+.btn-outline-neutral {
+  --bs-btn-padding-x: 0.75rem;
+  --bs-btn-padding-y: 0.25rem;
+  --bs-btn-font-size: 0.9375rem;
+  --bs-btn-color: var(--tb-muted);
+  --bs-btn-border-color: #c3cdca;
+  --bs-btn-hover-color: var(--tb-ink);
+  --bs-btn-hover-bg: #fff;
+  --bs-btn-hover-border-color: var(--tb-control);
+  --bs-btn-active-color: var(--tb-ink);
+  --bs-btn-active-bg: #fff;
+  --bs-btn-active-border-color: var(--tb-control);
+  position: relative;
+  min-height: 2.25rem;
+}
+
+/* It looks smaller than the other buttons, but it is as easy to hit. */
+.btn-outline-neutral::after {
+  position: absolute;
+  inset: -0.3125rem;
+  content: '';
+}
+
+.btn-outline-danger,
+.btn-outline-neutral {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -154,21 +182,15 @@ h1 {
 .user {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 1.25rem;
   min-width: 0;
 }
 
 .user-name {
   overflow: hidden;
   max-width: 10rem;
-  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-/* A button without a background: its text, not its padding, lines up with the edge of the page. */
-.align-end {
-  margin-right: calc(var(--bs-btn-padding-x) * -1);
 }
 
 .back-link {
@@ -315,6 +337,7 @@ h1:focus {
 }
 
 .empty {
+  margin-bottom: 1.5rem;
   padding: 3rem 1.5rem;
   color: var(--tb-muted);
   text-align: center;
@@ -332,6 +355,7 @@ h1:focus {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin-bottom: 1.5rem;
   color: var(--tb-muted);
 }
 
